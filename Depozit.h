@@ -1,25 +1,31 @@
 ﻿#ifndef DEPOZIT_H
 #define DEPOZIT_H
 
-#include <unordered_map>
+#include <map>
 #include <vector>
+#include <string>
 #include "Produs.h"
 
 class Depozit {
 private:
-    // Folosim unordered_map din STL: Cheia este ID-ul (int), Valoarea este obiectul Produs
-    std::unordered_map<int, Produs> stoc;
+    std::map<int, Produs> stoc;
 
 public:
+    Depozit() = default;
+
     void adaugaProdus(const Produs& p);
     void eliminaProdus(int id);
     void actualizeazaCantitate(int id, int cantitate, bool esteRestock);
 
-    void genereazaRaportAlerte() const;
     void afiseazaToateProdusele() const;
-
-    // Sugerează produsele ce trebuie comandate, sortate după cantitate
+    void genereazaRaportAlerte() const;
     std::vector<Produs> sugereazaRecomandari() const;
+
+    // ADĂUGAT: Funcție rapidă de verificare a ID-ului existent
+    bool existaId(int id) const { return stoc.find(id) != stoc.end(); }
+
+    void salveazaInFisier(const std::string& numeFisier) const;
+    void incarcaDinFisier(const std::string& numeFisier);
 };
 
 #endif
