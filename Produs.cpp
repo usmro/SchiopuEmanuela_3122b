@@ -1,10 +1,10 @@
 ﻿#include "Produs.h"
 #include "Exceptions.h"
 
-Produs::Produs() : id(0), nume(""), cantitate(0), pret(0.0), pragAlerta(0) {}
+Produs::Produs() : id(0), nume(""), cantitate(0), pret(0.0), pragAlerta(0), furnizor(Furnizor()) {}
 
-Produs::Produs(int id, std::string nume, int cantitate, double pret, int pragAlerta, Furnizor f)
-    : id(id), nume(nume), cantitate(cantitate), pret(pret), pragAlerta(pragAlerta), furnizor(f) {
+Produs::Produs(int id, std::string nume, int cantitate, double pret, int pragAlerta, Furnizor furnizor)
+    : id(id), nume(nume), cantitate(cantitate), pret(pret), pragAlerta(pragAlerta), furnizor(furnizor) {
 }
 
 int Produs::getId() const { return id; }
@@ -16,17 +16,17 @@ Furnizor Produs::getFurnizor() const { return furnizor; }
 
 bool Produs::esteSubPrag() const { return cantitate < pragAlerta; }
 
-// Adăugare stoc (Restock)
-Produs& Produs::operator+=(int qty) {
-    this->cantitate += qty;
+//adupa aprovizionare marim cantitatea curenta
+Produs& Produs::operator+=(int cant) {
+    this->cantitate += cant;
     return *this;
 }
 
-// Scădere stoc (Vânzare) - Aici verificăm dacă avem destule produse
-Produs& Produs::operator-=(int qty) {
-    if (this->cantitate < qty) {
-        throw StocInsuficientException("Eroare: Stoc insuficient in depozit!");
+//verifica daca avem destule produse de vanzare, daca nu va returna msg de eroare
+Produs& Produs::operator-=(int cant) {
+    if (this->cantitate - cant < 0) {
+        throw StocInsuficientException("Eroare: Stocul nu poate deveni negativ!");
     }
-    this->cantitate -= qty;
+    this->cantitate -= cant;
     return *this;
 }

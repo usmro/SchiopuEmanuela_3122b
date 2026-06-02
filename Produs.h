@@ -11,13 +11,12 @@ private:
     int cantitate;
     double pret;
     int pragAlerta;
-    Furnizor furnizor; // Fiecare produs are un furnizor asociat
+    Furnizor furnizor;
 
 public:
     Produs();
-    Produs(int id, std::string nume, int cantitate, double pret, int pragAlerta, Furnizor f = Furnizor());
+    Produs(int id, std::string nume, int cantitate, double pret, int pragAlerta, Furnizor furnizor);
 
-    // Getteri (ca să putem citi datele private din exterior)
     int getId() const;
     std::string getNume() const;
     int getCantitate() const;
@@ -25,11 +24,11 @@ public:
     int getPragAlerta() const;
     Furnizor getFurnizor() const;
 
+    //functia care verifica daca stocul a scazut sub parg 
     bool esteSubPrag() const;
 
-    // Supraîncărcarea operatorilor (cerință obligatorie)
-    Produs& operator+=(int qty);
-    Produs& operator-=(int qty);
+    Produs& operator+=(int cant);
+    Produs& operator-=(int cant);
 };
 
 #endif

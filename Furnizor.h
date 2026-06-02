@@ -8,15 +8,18 @@ private:
     int id;
     std::string nume;
     std::string contact;
+
 public:
-    // Constructor implicit (avem nevoie de el pentru map-ul din STL)
+    // Constructor implicit
     Furnizor() : id(0), nume("Necunoscut"), contact("-") {}
 
-    // Constructor complet
+    // Constructor complet pentru toate datele
     Furnizor(int id, std::string nume, std::string contact)
         : id(id), nume(nume), contact(contact) {
     }
 
+    // Getteri
+    int getId() const { return id; }
     std::string getNume() const { return nume; }
     std::string getContact() const { return contact; }
 };

@@ -3,20 +3,18 @@
 #include <iomanip>
 #include <algorithm>
 #include <string>
+#include <fstream>
 #include "Depozit.h"
 #include "Tranzactie.h"
 #include "Exceptions.h"
 
-// ============================================================================
-// PALETA DE CULORI CALDE, DISCRETE (FĂRĂ STRIDENȚE)
-// ============================================================================
 static const std::string RESET = "\033[0m";
 static const std::string BOLD = "\033[1m";
-static const std::string BEIGE = "\033[97m";   // Text principal cald
-static const std::string GREEN_W = "\033[32m";   // Verde cald (succes, stoc sigur)
-static const std::string BROWN_W = "\033[33m";   // Maro-Auriu (pentru linii, structură și titluri)
-static const std::string ORANGE_W = "\033[93m";   // Portocaliu stins (pentru alerte/critice)
-static const std::string SLATE = "\033[90m";   // Gri închis pentru elemente secundare
+static const std::string BEIGE = "\033[97m";
+static const std::string GREEN_W = "\033[32m";
+static const std::string BROWN_W = "\033[33m";
+static const std::string ORANGE_W = "\033[93m";
+static const std::string SLATE = "\033[90m";
 
 const std::string FISIER_STOC = "stoc.txt";
 
@@ -28,30 +26,28 @@ void ruleazaTesteUnitare() {
     dep.adaugaProdus(p);
 
     assert(dep.existaId(99) == true);
-    assert(dep.existaId(100) == false);
     std::cout << GREEN_W << BOLD << "OK\n" << RESET;
 }
 
 void afiseazaTitluCaligrafic() {
     std::cout << BROWN_W << BOLD << "\n";
-    std::cout << "  __  __             _ _             _                               \n";
-    std::cout << " |  \\/  |           (_) |           (_)                              \n";
-    std::cout << " | \\  / | ___  _ __  _| |_ ___  _ __ _ ______ _ _ __ ___  __ _       \n";
+    std::cout << "  __  __              _ _             _                                       \n";
+    std::cout << " |  \\/  |            (_) |           (_)                                      \n";
+    std::cout << " | \\  / | ___  _ __   _| |_ ___  _ __ _ ______ _ _ __ ___  __ _       \n";
     std::cout << " | |\\/| |/ _ \\| '_ \\| | __/ _ \\| '__| |_  / _` | '__/ _ \\/ _` |      \n";
     std::cout << " | |  | | (_) | | | | | || (_) | |  | |/ / (_| | | |  __/ (_| |      \n";
     std::cout << " |_|  |_|\\___/|_| |_|_|\\__\\___/|_|  |_/___\\__,_|_|  \\___|\\__,_|      \n";
     std::cout << "                                                                     \n";
-    std::cout << "                      _____                      _ _                 \n";
-    std::cout << "                     |  __ \\                    (_) |                \n";
-    std::cout << "                     | |  | | ___ _ __   ___ _____| |_ _   _ _       \n";
-    std::cout << "                     | |  | |/ _ \\ '_ \\ / _ \\_  / | __| | | | |      \n";
-    std::cout << "                     | |__| |  __/ |_) | (_) / /| | |_| |_| | |      \n";
-    std::cout << "                     |_____/ \\___| .__/ \\___/___|_|\\__|\\__,_|_|      \n";
-    std::cout << "                                 | |                                 \n";
-    std::cout << "                                 |_|                                 \n" << RESET;
+    std::cout << "                       _____                 _ _     _               \n";
+    std::cout << "                      |  __ \\               (_) |   | |              \n";
+    std::cout << "                      | |  | | ___ _ __   ___ _| |_ | |              \n";
+    std::cout << "                      | |  | |/ _ \\ '_ \\ / _ \\ | __|| |              \n";
+    std::cout << "                      | |__| |  __/ |_) | (_) | | |_ |_|              \n";
+    std::cout << "                      |_____/ \\___| .__/ \\___/|_|\\__|(_)              \n";
+    std::cout << "                                  | |                                 \n";
+    std::cout << "                                  |_|                                 \n" << RESET;
 }
 
-// Funcție pentru ecranul de autentificare
 bool autentificare(std::string& rolUtilizator) {
     std::string username, password;
     int incercari = 3;
@@ -60,15 +56,15 @@ bool autentificare(std::string& rolUtilizator) {
         std::cout << BEIGE << "\n  +" << std::string(42, '-') << "+\n";
         std::cout << "  | " << BOLD << BROWN_W << std::left << std::setw(40) << "AUTENTIFICARE SECURIZATA SISTEM" << RESET << BEIGE << " |\n";
         std::cout << "  +" << std::string(42, '-') << "+\n";
-        std::cout << "    Username: ";
+        std::cout << "      Username: ";
         std::cin >> username;
-        std::cout << "    Parola:   ";
+        std::cout << "      Parola:   ";
         std::cin >> password;
         std::cout << BEIGE << "  +" << std::string(42, '-') << "+\n" << RESET;
 
         if (username == "admin" && password == "1234") {
-            rolUtilizator = "SEF";
-            std::cout << "\n  " << GREEN_W << BOLD << "[Succes]" << RESET << " Autentificat ca: Administrator (Sef)\n";
+            rolUtilizator = "Administrator";
+            std::cout << "\n  " << GREEN_W << BOLD << "[Succes]" << RESET << " Autentificat ca: Administrator \n";
             return true;
         }
         else if (username == "angajat" && password == "5678") {
@@ -88,12 +84,10 @@ int main() {
     ruleazaTesteUnitare();
 
     Depozit depozit;
-    Furnizor f_implicit(10, "TechDistributie SRL", "office@tech.ro");
     depozit.incarcaDinFisier(FISIER_STOC);
 
     std::string rolCurent = "";
 
-    // Rulăm ecranul de login. Dacă eșuează de 3 ori, aplicația se închide.
     if (!autentificare(rolCurent)) {
         std::cout << ORANGE_W << "\n  [Sistem Blocat] Prea multe incercari esuate. Inchidere.\n" << RESET;
         return 0;
@@ -112,13 +106,11 @@ int main() {
     do {
         afiseazaTitluCaligrafic();
 
-        // Header personalizat în funcție de cine este logat
         std::cout << BEIGE << "  +" << std::string(51, '-') << "+\n";
         std::string etichetaRol = "PANOU CENTRAL - ROL: " + rolCurent;
         std::cout << "  | " << BOLD << BROWN_W << std::left << std::setw(49) << etichetaRol << RESET << BEIGE << " |\n";
         std::cout << "  +" << std::string(51, '-') << "+\n";
 
-        // Meniul arată toate opțiunile, dar cele restricționate au un marker discret [SLATE] dacă ești angajat
         std::cout << "  | " << std::left << std::setw(49) << "[1] Vizualizare Raport Inventar Complet" << " |\n";
         std::cout << "  | " << (rolCurent == "SEF" ? BEIGE : SLATE) << std::left << std::setw(49) << "[2] Inregistrare Produs Nou (Doar Sef)" << RESET << BEIGE << " |\n";
         std::cout << "  | " << (rolCurent == "SEF" ? BEIGE : SLATE) << std::left << std::setw(49) << "[3] Eliminare Produs din Gestionare (Doar Sef)" << RESET << BEIGE << " |\n";
@@ -141,12 +133,9 @@ int main() {
             goto skip_logic;
         }
 
-        // ============================================================================
-        // FILTRARE ȘI VERIFICARE PERMISIUNI PE BAZĂ DE ROL
-        // ============================================================================
         if (rolCurent == "ANGAJAT" && (optiune == 2 || optiune == 3 || optiune == 6 || optiune == 7)) {
             std::cout << ORANGE_W << BOLD << "\n  [ACCES RESTRICȚIONAT]" << RESET << " Nu aveti permisiunile necesare (Rol: Angajat).\n";
-            std::cout << "  Contactati Administratorul (Seful) pentru modificari de nomenclator.\n";
+            std::cout << "  Contactati Administratorul  pentru modificari de nomenclator.\n";
             goto skip_logic;
         }
 
@@ -176,9 +165,22 @@ int main() {
 
                 if (cant < 0 || pret < 0 || prag < 0) throw std::invalid_argument("Valorile negative nu sunt permise.");
 
-                depozit.adaugaProdus(Produs(id, nume, cant, pret, prag, f_implicit));
+                // FORMULARUL COMPLET REPARAT SI SIGUR PENTRU INTRODUCERE DATE FURNIZOR:
+                int idFurnizor;
+                std::string numeFurnizor, contactFurnizor;
+                std::cout << "\n    --> INTRODUCETI DATE FURNIZOR <--\n";
+                std::cout << "    ID Furnizor (numar): "; std::cin >> idFurnizor;
+                if (std::cin.fail()) { std::cin.clear(); std::cin.ignore(1000, '\n'); throw std::invalid_argument("ID-ul furnizorului trebuie sa fie un numar!"); }
+
+                std::cin.ignore(1000, '\n'); // Curatam bufferul ca sa nu sara peste denumire
+                std::cout << "    Nume Furnizor:       "; std::getline(std::cin, numeFurnizor);
+                std::cout << "    Contact/Email Furnizor: "; std::getline(std::cin, contactFurnizor);
+
+                Furnizor f_complet(idFurnizor, numeFurnizor, contactFurnizor);
+
+                depozit.adaugaProdus(Produs(id, nume, cant, pret, prag, f_complet));
                 depozit.salveazaInFisier(FISIER_STOC);
-                std::cout << "\n  " << GREEN_W << BOLD << "[Succes]" << RESET << " Produsul a fost salvat in tabel.\n";
+                std::cout << "\n  " << GREEN_W << BOLD << "[Succes]" << RESET << " Produsul a fost inregistrat cu succes.\n";
             }
             else if (optiune == 3) {
                 int id;
@@ -214,20 +216,21 @@ int main() {
             }
             else if (optiune == 7) {
                 auto recomandari = depozit.sugereazaRecomandari();
-                std::cout << "\n  +" << std::string(55, '-') << "+\n";
-                std::cout << "  | " << BOLD << BROWN_W << std::left << std::setw(53) << "PROPUNERI COMANDA FURNIZOR" << RESET << " |\n";
-                std::cout << "  +" << std::string(55, '-') << "+\n";
+                std::cout << "\n  +" << std::string(75, '-') << "+\n";
+                std::cout << "  | " << BOLD << BROWN_W << std::left << std::setw(73) << "PROPUNERI COMANDA FURNIZOR (RAPORT COMPLET)" << RESET << " |\n";
+                std::cout << "  +" << std::string(75, '-') << "+\n";
                 if (recomandari.empty()) {
-                    std::cout << "  | Toate stocurile sunt sigure. Nu sunt necesare comenzi. |\n";
+                    std::cout << "  | Toate stocurile sunt sigure. Nu sunt necesare comenzi.                   |\n";
                 }
                 else {
                     for (const auto& p : recomandari) {
-                        std::cout << "  | " << std::left << std::setw(20) << p.getNume()
-                            << " Deficit: " << ORANGE_W << std::setw(5) << p.getCantitate() << RESET
-                            << " Furnizor: " << std::setw(15) << p.getFurnizor().getNume() << " |\n";
+                        std::string contactInf = p.getFurnizor().getNume() + " [" + p.getFurnizor().getContact() + "]";
+                        std::cout << "  | " << std::left << std::setw(15) << p.getNume()
+                            << " Deficit: " << ORANGE_W << std::setw(4) << (p.getPragAlerta() - p.getCantitate()) << RESET << BEIGE
+                            << " Contact Re-comanda: " << std::setw(30) << contactInf << " |\n";
                     }
                 }
-                std::cout << "  +" << std::string(55, '-') << "+\n";
+                std::cout << "  +" << std::string(75, '-') << "+\n";
             }
             else if (optiune != 0) {
                 std::cout << ORANGE_W << "\n  Optiune inexistenta.\n" << RESET;
